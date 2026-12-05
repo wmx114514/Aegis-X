@@ -1,0 +1,26 @@
+# Build outputs
+/aegis
+/aegis.exe
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+
+# Key material and generated envelopes
+mykeys*/
+*_mlkem*.pem
+*_x25519*.pem
+*_mldsa*.pem
+*.ax
+*.axen
+secret*.txt
+recovered*.txt
+*_out.txt
+
+# Local build/editor files
+.build/
+.cache/
+.DS_Store
+.vscode/
+.idea/
