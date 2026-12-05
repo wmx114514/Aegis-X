@@ -20,8 +20,8 @@ Continue only if OpenSSL is 3.5 or newer and the active provider supports ML-KEM
 Clone the repository and build:
 
 ```sh
-git clone https://github.com/wmx114514/REPLACE_WITH_REPO.git
-cd REPLACE_WITH_REPO
+git clone https://github.com/wmx114514/Aegis-X.git
+cd Aegis-X
 
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
   src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
@@ -69,8 +69,8 @@ pkg-config --modversion openssl
 克隆仓库并编译：
 
 ```sh
-git clone https://github.com/wmx114514/REPLACE_WITH_REPO.git
-cd REPLACE_WITH_REPO
+git clone https://github.com/wmx114514/Aegis-X.git
+cd Aegis-X
 
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
   src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
