@@ -21,7 +21,7 @@ Build from the repository root:
 
 ```sh
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-  src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+  src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
   -o aegis
 ```
 
@@ -62,7 +62,7 @@ pkg-config --modversion openssl
 
 ```sh
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-  src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+  src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
   -o aegis
 ```
 
