@@ -557,7 +557,7 @@ static int envelope_deserialize(const unsigned char *in, size_t in_len, AX2_Enve
     size_t p = 0;
     uint32_t ct_len;
     memset(env, 0, sizeof(*env));
-    if (in_len < 4+4+2+2+4+8+32+AX2_XWING_CT_LEN+AX2_MLDSA65_SIG_LEN+4+16) return 0;
+    if (in_len < 4+4+2+2+4+8+32+32+AX2_XWING_CT_LEN+AX2_MLDSA65_SIG_LEN+4+16) return 0;
     if (memcmp(in+p, AX2_MAGIC, 4) != 0) return 0;
     p += 4;
     env->hdr.version = load_u32(in+p); p+=4;
