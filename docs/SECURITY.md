@@ -4,7 +4,7 @@
 
 ### Project status
 
-Aegis-X 2.8 is an experimental reference implementation. It has not completed an independent cryptographic audit or formal protocol verification. Successful compilation or a successful round-trip test is not evidence that the design is secure.
+Aegis-X 2.9 is an experimental reference implementation. It has not completed an independent cryptographic audit or formal protocol verification. Successful compilation or a successful round-trip test is not evidence that the design is secure.
 
 Do not use this project as the sole protection for highly sensitive, safety-critical, regulated, or irreplaceable information.
 
@@ -16,7 +16,7 @@ The source code uses:
 - A project-specific combiner expression using SHA3-256.
 - HKDF-SHA-384 for key derivation.
 - AES-256-GCM for authenticated encryption.
-- ML-DSA-65 for sender authentication of the encoded envelope header.
+- ML-DSA-65 for sender authentication of the complete envelope: canonical header, ciphertext length, ciphertext, and GCM tag.
 
 The project-specific hybrid construction is not claimed to be a standardized or fully interoperable X-Wing implementation. Similarity of a combiner expression is not sufficient to establish conformance.
 
@@ -24,12 +24,13 @@ The project-specific hybrid construction is not claimed to be a standardized or 
 
 1. **Unencrypted private-key files:** Private keys are written as PEM without password-based encryption. POSIX mode `0600` limits ordinary local access but does not protect against malware, administrator/root access, compromised backups, or physical compromise.
 2. **Public-key authentication:** The sender's ML-DSA public key and recipient public keys must be authenticated out of band. A filename or download location is not proof of identity.
-3. **No anti-replay mechanism:** The application does not maintain replay state or reject previously accepted valid envelopes.
-4. **No key lifecycle system:** There is no built-in key rotation, revocation, expiry, identity directory, or recovery workflow.
-5. **No full protocol assurance:** No formal proof, comprehensive fuzzing, broad interoperability suite, or independent cryptographic audit is provided.
-6. **Provider dependency:** OpenSSL 3.5+ is a compile-time requirement, but the active provider must also expose the required algorithms and parameters.
-7. **Format compatibility:** Version 2.8 is not compatible with version 2.7 envelopes. Retain the old executable and backups for old data.
-8. **Platform scope:** The current implementation is POSIX-oriented. Windows users should use WSL2. Android/Termux support depends on the available OpenSSL build.
+3. **Recipient-key binding:** Version 2.9 includes a SHA-256 fingerprint of the recipient ML-KEM-768 and X25519 public keys and checks it against the recipient keys loaded for decryption. This binds the envelope to that key pair; it does not establish the real-world identity of the key owner.
+4. **No anti-replay mechanism:** The application does not maintain replay state or reject previously accepted valid envelopes.
+5. **No key lifecycle system:** There is no built-in key rotation, revocation, expiry, identity directory, or recovery workflow.
+6. **No full protocol assurance:** No formal proof, comprehensive fuzzing, broad interoperability suite, or independent cryptographic audit is provided.
+7. **Provider dependency:** OpenSSL 3.5+ is a compile-time requirement, but the active provider must also expose the required algorithms and parameters.
+8. **Format compatibility:** Version 2.9 is not compatible with version 2.8 or 2.7 envelopes. Retain the old executable and backups for old data.
+9. **Platform scope:** The current implementation is POSIX-oriented. Windows users should use WSL2. Android/Termux support depends on the available OpenSSL build.
 
 ### Operational guidance
 
@@ -49,7 +50,7 @@ Do not include working private keys, personal data, or confidential plaintext in
 
 ### 项目状态
 
-Aegis-X 2.8 是实验性参考实现，尚未完成独立密码学审计或正式协议验证。成功编译或成功完成一次加解密往返测试，都不能证明设计安全。
+Aegis-X 2.9 是实验性参考实现，尚未完成独立密码学审计或正式协议验证。成功编译或成功完成一次加解密往返测试，都不能证明设计安全。
 
 不要把本项目作为高度敏感、生命安全相关、受监管或不可替代数据的唯一保护措施。
 
@@ -61,7 +62,7 @@ Aegis-X 2.8 是实验性参考实现，尚未完成独立密码学审计或正�
 - 基于 SHA3-256 的项目自定义组合表达式。
 - HKDF-SHA-384 进行密钥派生。
 - AES-256-GCM 进行认证加密。
-- ML-DSA-65 对编码后的信封头部进行发送方认证。
+- ML-DSA-65 对完整信封（规范化头部、密文长度、密文和 GCM Tag）进行发送方认证。
 
 本项目的混合构造是项目自定义配置，不宣称是标准化或完全互操作的 X-Wing 实现。组合表达式相似，并不足以证明符合完整规范。
 
@@ -73,7 +74,7 @@ Aegis-X 2.8 是实验性参考实现，尚未完成独立密码学审计或正�
 4. **没有密钥生命周期系统：** 没有内置密钥轮换、撤销、过期、身份目录或恢复流程。
 5. **缺乏完整协议保证：** 未提供形式化证明、全面模糊测试、大范围互操作测试或独立密码学审计。
 6. **依赖 OpenSSL provider：** 编译时要求 OpenSSL 3.5+，但当前 provider 还必须实际提供所需算法和参数。
-7. **格式兼容性：** 2.8 与 2.7 信封不兼容。旧数据请保留旧版程序和备份。
+7. **格式兼容性：** 2.9 与 2.8、2.7 信封均不兼容。旧数据请保留旧版程序和备份。
 8. **平台范围：** 当前实现面向 POSIX 环境。Windows 用户建议使用 WSL2。Android/Termux 能否运行取决于可用的 OpenSSL 版本和构建配置。
 
 ### 使用建议
