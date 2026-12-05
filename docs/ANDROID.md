@@ -24,7 +24,7 @@ git clone https://github.com/wmx114514/REPLACE_WITH_REPO.git
 cd REPLACE_WITH_REPO
 
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-  src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+  src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
   -o aegis
 ```
 
@@ -73,7 +73,7 @@ git clone https://github.com/wmx114514/REPLACE_WITH_REPO.git
 cd REPLACE_WITH_REPO
 
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-  src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+  src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
   -o aegis
 ```
 
