@@ -2,6 +2,15 @@
 
 All notable project changes are documented here. / 本文件记录项目的重要变更。
 
+## [2.9] - Signed-envelope and recipient binding / 完整信封签名与接收方绑定
+
+### Security changes / 安全改进
+- ML-DSA-65 now signs the canonical header, ciphertext length, ciphertext, and GCM tag.
+- The envelope carries a SHA-256 fingerprint of the recipient ML-KEM-768 and X25519 public keys; decryption checks it against the loaded recipient key pair.
+- Protocol version, algorithm identifier, and HKDF context were advanced for the incompatible 2.9 envelope format.
+- Replay prevention is still not implemented; this release does not claim replay protection.
+- This release has not received an independent cryptographic audit or broad fuzz testing.
+
 ## [2.8] - Initial repository packaging / 初始仓库整理
 
 ### Added / 新增
