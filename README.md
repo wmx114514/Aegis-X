@@ -1,14 +1,14 @@
-# Aegis-X 2.8
+# Aegis-X 2.9
 
-**Aegis-X 2.8** is an experimental command-line file-encryption project written in C. This repository contains the source code, bilingual build guides, security notes, and a basic smoke test.
+**Aegis-X 2.9** is an experimental command-line file-encryption project written in C. This repository contains the source code, bilingual build guides, security notes, and a basic smoke test.
 
 **Status / 状态:** Experimental reference implementation. It has not undergone an independent cryptographic audit. Do not rely on it as the sole protection for sensitive or irreplaceable data.
 
-> **Important:** Aegis-X 2.8 requires **OpenSSL 3.5 or newer**. It is not compatible with Aegis-X 2.7 encrypted envelopes. Keep the 2.7 executable and backups if you need to decrypt old files.
+> **Important:** Aegis-X 2.9 requires **OpenSSL 3.5 or newer**. It is not compatible with Aegis-X 2.7 encrypted envelopes. Keep the 2.7 executable and backups if you need to decrypt old files.
 
 ## Contents / 目录
 
-- `src/aegis_cli_2_8.c` — C source code / C 源码
+- `src/aegis_cli_2_9.c` — C source code / C 源码
 - `docs/WINDOWS.md`, `docs/MACOS.md`, `docs/LINUX.md`, `docs/ANDROID.md` — platform guides / 平台指南
 - `docs/SECURITY.md` — security model and limitations / 安全说明
 - `tests/smoke_test.sh` — basic smoke test / 基础冒烟测试
@@ -19,16 +19,18 @@
 - Hybrid key establishment using ML-KEM-768 and X25519.
 - HKDF-SHA-384 key derivation.
 - AES-256-GCM authenticated encryption.
-- ML-DSA-65 sender signature.
-- Strict envelope parsing for this release's version and algorithm identifier.
+- ML-DSA-65 signature over the complete envelope (header, ciphertext length, ciphertext, and GCM tag).
+- Strict envelope parsing for this release's version, algorithm identifier, and exact length.
+- Recipient-key fingerprint binding for the ML-KEM-768 and X25519 public keys.
 - Private-key files are created with owner-only permissions (`0600`) on supported POSIX systems and are not overwritten if they already exist.
 
 中文：
 - 使用 ML-KEM-768 与 X25519 进行混合密钥建立。
 - 使用 HKDF-SHA-384 派生密钥。
 - 使用 AES-256-GCM 进行认证加密。
-- 使用 ML-DSA-65 对发送方信封头部进行签名。
-- 严格检查本版本的信封版本、算法标识和长度。
+- 使用 ML-DSA-65 对完整信封（头部、密文长度、密文和 GCM Tag）签名。
+- 严格检查本版本的信封版本、算法标识和精确长度。
+- 将 ML-KEM-768 与 X25519 接收方公钥指纹绑定到信封中。
 - 在支持的 POSIX 系统上，私钥文件创建权限为仅所有者可读写（`0600`），并避免覆盖已存在的私钥文件。
 
 **Algorithm naming note / 算法命名说明:** This is an Aegis-X-specific hybrid profile. The source uses an X-Wing-inspired combiner expression, but this project does **not** claim full X-Wing specification compliance or interoperability.
@@ -46,7 +48,7 @@ The compile-time version check alone does not prove that the installed OpenSSL p
 
 ```sh
 clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-  src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+  src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
   -o aegis
 ```
 
@@ -62,7 +64,7 @@ The version must be 3.5 or newer.
 
 ```sh
 ./aegis keygen mykeys
-printf 'Aegis-X 2.8 test message\n' > secret.txt
+printf 'Aegis-X 2.9 test message\n' > secret.txt
 
 ./aegis encrypt \
   mykeys/recipient_mlkem.pub.pem \
@@ -115,6 +117,6 @@ See `docs/` for details.
 - Public-key authentication is an operational responsibility.
 - There is no anti-replay tracking, key rotation/revocation system, or built-in identity directory.
 - No formal protocol proof, broad fuzzing, full interoperability testing, or independent audit is provided.
-- Version 2.8 envelopes are incompatible with version 2.7.
+- Version 2.9 envelopes are incompatible with versions 2.8 and 2.7.
 
 Read `docs/SECURITY.md` before using this software. Do not publish private keys, plaintext, or sensitive ciphertext in issues.
