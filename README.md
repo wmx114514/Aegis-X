@@ -4,7 +4,7 @@
 
 **Status / 状态:** Experimental reference implementation. It has not undergone an independent cryptographic audit. Do not rely on it as the sole protection for sensitive or irreplaceable data.
 
-> **Important:** Aegis-X 2.9 requires **OpenSSL 3.5 or newer**. It is not compatible with Aegis-X 2.7 encrypted envelopes. Keep the 2.7 executable and backups if you need to decrypt old files.
+> **Important:** Aegis-X 2.9 requires **OpenSSL 3.5 or newer**. It is not compatible with Aegis-X 2.7 encrypted envelopes. Keep the 2.8/2.7 executable and backups if you need to decrypt old files.
 
 ## Contents / 目录
 
