@@ -4,7 +4,7 @@
 
 ### Recommended route: WSL2
 
-The current Aegis-X 2.8 source uses POSIX file APIs and requires OpenSSL 3.5+. The recommended Windows route is WSL2 with a Linux distribution.
+The current Aegis-X 2.9 source uses POSIX file APIs and requires OpenSSL 3.5+. The recommended Windows route is WSL2 with a Linux distribution.
 
 1. Install WSL2 from an elevated PowerShell window:
 
@@ -24,7 +24,7 @@ The current Aegis-X 2.8 source uses POSIX file APIs and requires OpenSSL 3.5+. T
 
    ```sh
    clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-     src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+     src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
      -o aegis
    ```
 
@@ -41,7 +41,7 @@ The current Aegis-X 2.8 source uses POSIX file APIs and requires OpenSSL 3.5+. T
 
 ### 推荐方式：WSL2
 
-当前 Aegis-X 2.8 源码使用 POSIX 文件接口，并要求 OpenSSL 3.5 或更高版本。Windows 用户建议通过 WSL2 和 Linux 发行版运行。
+当前 Aegis-X 2.9 源码使用 POSIX 文件接口，并要求 OpenSSL 3.5 或更高版本。Windows 用户建议通过 WSL2 和 Linux 发行版运行。
 
 1. 使用管理员权限打开 PowerShell，执行：
 
@@ -61,7 +61,7 @@ The current Aegis-X 2.8 source uses POSIX file APIs and requires OpenSSL 3.5+. T
 
    ```sh
    clang -std=c11 -O2 -Wall -Wextra -Wpedantic \
-     src/aegis_cli_2_8.c $(pkg-config --cflags --libs openssl) \
+     src/aegis_cli_2_9.c $(pkg-config --cflags --libs openssl) \
      -o aegis
    ```
 
