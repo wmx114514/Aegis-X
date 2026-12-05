@@ -651,16 +651,44 @@ static unsigned char *read_file(const char *path, size_t max_size, size_t *out_l
     *out_len = (size_t)sz;
     return buf;
 }
+/* Write to a private temporary file in the destination directory, then
+ * atomically replace the destination. This avoids exposing partial output. */
 static int write_file(const char *path, const unsigned char *data, size_t len) {
-    FILE *f = fopen(path, "wb");
-    int ok;
-    if (f == NULL) return 0;
-    ok = (len == 0) || (fwrite(data, 1, len, f) == len);
-    fclose(f);
+    size_t path_len;
+    char *tmp_path = NULL;
+    int fd = -1, ok = 0;
+    FILE *f = NULL;
+
+    if (path == NULL || (len != 0 && data == NULL)) return 0;
+    path_len = strlen(path);
+    if (path_len > SIZE_MAX - sizeof(".tmp.XXXXXX")) return 0;
+    tmp_path = malloc(path_len + sizeof(".tmp.XXXXXX"));
+    if (tmp_path == NULL) return 0;
+    snprintf(tmp_path, path_len + sizeof(".tmp.XXXXXX"),
+             "%s.tmp.XXXXXX", path);
+
+    fd = mkstemp(tmp_path);
+    if (fd < 0) goto done;
+    f = fdopen(fd, "wb");
+    if (f == NULL) goto done;
+    fd = -1; /* fd is now owned by f */
+
+    ok = (len == 0 || fwrite(data, 1, len, f) == len);
+    if (ok && fflush(f) != 0) ok = 0;
+    if (ok && fsync(fileno(f)) != 0) ok = 0;
+    if (fclose(f) != 0) ok = 0;
+    f = NULL;
+
+    if (ok && rename(tmp_path, path) != 0) ok = 0;
+done:
+    if (f != NULL) fclose(f);
+    if (fd >= 0) close(fd);
+    if (!ok && tmp_path != NULL) unlink(tmp_path);
+    free(tmp_path);
     return ok;
 }
 
-/* ---- CLI ---- */
+/* ---- CLI ---- *//* ---- CLI ---- */
 static void usage(const char *prog) {
     fprintf(stderr,
         "Usage:\n"
@@ -670,22 +698,68 @@ static void usage(const char *prog) {
         prog, prog, prog);
 }
 
+static void remove_keygen_tempdir(const char *dir)
+{
+    static const char *names[] = {
+        "recipient_mlkem.pem", "recipient_mlkem.pub.pem",
+        "recipient_x25519.pem", "recipient_x25519.pub.pem",
+        "sender_mldsa.pem", "sender_mldsa.pub.pem"
+    };
+    size_t i, need = strlen(dir) + 1 + 64;
+    char *path = malloc(need);
+    if (path == NULL) return;
+    for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+        int n = snprintf(path, need, "%s/%s", dir, names[i]);
+        if (n > 0 && (size_t)n < need) unlink(path);
+    }
+    free(path);
+    rmdir(dir);
+}
+
 static int cmd_keygen(const char *dir)
 {
-    char path[512];
     EVP_PKEY *mlkem = NULL, *x25519 = NULL, *mldsa = NULL;
+    char *tmpdir = NULL, *path = NULL;
+    size_t dir_len;
     int ok = 0;
 
-    mkdir(dir, 0700);
+    if (dir == NULL || dir[0] == '\0') return 1;
+    /* Refuse an existing destination instead of mixing keys with old files. */
+    {
+        struct stat st;
+        if (lstat(dir, &st) == 0) {
+            fprintf(stderr, "keygen destination already exists\n");
+            goto done;
+        }
+    }
+
+    dir_len = strlen(dir);
+    if (dir_len > SIZE_MAX - sizeof(".tmp.XXXXXX")) goto done;
+    tmpdir = malloc(dir_len + sizeof(".tmp.XXXXXX"));
+    if (tmpdir == NULL) goto done;
+    snprintf(tmpdir, dir_len + sizeof(".tmp.XXXXXX"), "%s.tmp.XXXXXX", dir);
+    if (mkdtemp(tmpdir) == NULL) {
+        fprintf(stderr, "create temporary key directory failed\n");
+        goto done;
+    }
+
     mlkem = gen_key("ML-KEM-768");
     x25519 = gen_key("X25519");
     mldsa = gen_key("ML-DSA-65");
-    if (!mlkem || !x25519 || !mldsa) { fprintf(stderr, "keygen failed\n"); goto done; }
+    if (!mlkem || !x25519 || !mldsa) {
+        fprintf(stderr, "keygen failed\n");
+        goto done;
+    }
 
 #define WRITE(name, key, priv) do { \
-    snprintf(path, sizeof(path), "%s/%s", dir, name); \
-    if (!(priv ? write_private(path, key) : write_public(path, key))) { \
-        fprintf(stderr, "write %s failed\n", path); goto done; } \
+    size_t need = strlen(tmpdir) + strlen(name) + 2; \
+    path = malloc(need); \
+    if (path == NULL) goto done; \
+    snprintf(path, need, "%s/%s", tmpdir, name); \
+    int wrote = (priv ? write_private(path, key) : write_public(path, key)); \
+    if (!wrote) fprintf(stderr, "write %s failed\n", path); \
+    free(path); path = NULL; \
+    if (!wrote) goto done; \
 } while (0)
     WRITE("recipient_mlkem.pem", mlkem, 1);
     WRITE("recipient_mlkem.pub.pem", mlkem, 0);
@@ -694,15 +768,24 @@ static int cmd_keygen(const char *dir)
     WRITE("sender_mldsa.pem", mldsa, 1);
     WRITE("sender_mldsa.pub.pem", mldsa, 0);
 #undef WRITE
+
+    if (rename(tmpdir, dir) != 0) {
+        fprintf(stderr, "install generated key directory failed\n");
+        goto done;
+    }
     printf("Keys written to %s/\n", dir);
     ok = 1;
 done:
+    free(path);
+    if (!ok && tmpdir != NULL) remove_keygen_tempdir(tmpdir);
+    free(tmpdir);
     EVP_PKEY_free(mlkem);
     EVP_PKEY_free(x25519);
     EVP_PKEY_free(mldsa);
     return ok ? 0 : 1;
 }
 
+/* ---- CLI ---- */
 static int cmd_encrypt(const char *mlkem_pub_path, const char *x25519_pub_path,
                        const char *mldsa_sk_path, const char *in_path,
                        const char *out_path)
