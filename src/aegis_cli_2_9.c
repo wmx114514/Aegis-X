@@ -528,7 +528,7 @@ done:
  * salt[32] | recipient_fp[32] | xwing_ct[1120] | mldsa_sig[3309] | ct_len[4] | ct[N] | tag[16]
  */
 static size_t envelope_wire_size(const AX2_Envelope *env) {
-    return 4+4+2+2+4+8+32+AX2_XWING_CT_LEN+AX2_MLDSA65_SIG_LEN+4
+    return 4+4+2+2+4+8+32+32+AX2_XWING_CT_LEN+AX2_MLDSA65_SIG_LEN+4
            +env->ciphertext_len+AX2_TAG_LEN;
 }
 
